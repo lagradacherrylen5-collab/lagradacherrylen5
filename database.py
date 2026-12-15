@@ -1,9 +1,13 @@
 
 import sqlite3
+import os
 from pathlib import Path
 
 # Database file location
-DB_PATH = Path(__file__).parent / "balbagon_resident.db"
+DB_PATH = Path(os.environ.get(
+    "BALBAGON_DB_PATH",
+    Path(__file__).parent / "balbagon_resident.db"
+))
 
 
 def connect_database():

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Balbagon RIS{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<p>Welcome, {{ session.first_name }}</p>
+<section class="cards">
+  <div class="card"><span>Residents</span><strong>{{ counts.residents }}</strong></div>
+  <div class="card"><span>Households</span><strong>{{ counts.households }}</strong></div>
+  <div class="card"><span>Senior Citizens</span><strong>{{ counts.seniors }}</strong></div>
+  <div class="card"><span>Pending Accounts</span><strong>{{ counts.pending }}</strong></div>
+</section>
+<section class="panel">
+  <h2>Latest Residents</h2>
+  <div class="table-wrap">
+    <table><thead><tr><th>ID</th><th>Name</th><th>Sex</th><th>Age</th><th>Status</th></tr></thead>
+    <tbody>{% for r in residents %}<tr><td>{{ r[0] }}</td><td>{{ r[1] }} {{ r[2] }}</td><td>{{ r[3] or '-' }}</td><td>{{ r[4] or '-' }}</td><td>{{ r[5] }}</td></tr>{% else %}<tr><td colspan="5">No residents found.</td></tr>{% endfor %}</tbody></table>
+  </div>
+</section>
+{% endblock %}

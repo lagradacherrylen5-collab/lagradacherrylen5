@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Households - Balbagon RIS{% endblock %}
+{% block content %}
+<h1>Households</h1>
+<section class="panel">
+  <h2>Add Household</h2>
+  <form method="post" class="grid three">
+    <label>Household number*<input name="household_number" required></label>
+    <label>Sitio/Purok<input name="sitio_purok"></label>
+    <label>Street<input name="street"></label>
+    <label>Barangay<input name="barangay" value="Balbagon"></label>
+    <label>Municipality<input name="municipality"></label>
+    <label>Province<input name="province"></label>
+    <button type="submit">Add Household</button>
+  </form>
+</section>
+<section class="panel">
+  <div class="table-wrap"><table><thead><tr><th>ID</th><th>Number</th><th>Sitio/Purok</th><th>Street</th><th>Barangay</th><th>Municipality</th><th>Province</th><th></th></tr></thead>
+  <tbody>{% for h in households %}<tr><td>{{ h[0] }}</td><td>{{ h[1] }}</td><td>{{ h[2] or '-' }}</td><td>{{ h[3] or '-' }}</td><td>{{ h[4] or '-' }}</td><td>{{ h[5] or '-' }}</td><td>{{ h[6] or '-' }}</td><td><form method="post" action="{{ url_for('delete_household', household_id=h[0]) }}" onsubmit="return confirm('Delete this household?')"><button class="danger" type="submit">Delete</button></form></td></tr>{% else %}<tr><td colspan="8">No households found.</td></tr>{% endfor %}</tbody></table></div>
+</section>
+{% endblock %}

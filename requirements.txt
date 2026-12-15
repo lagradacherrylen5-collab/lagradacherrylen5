@@ -1,2 +1,4 @@
 customtkinter>=5.2,<6
 tkcalendar>=1.6,<2
+Flask>=3.0,<4
+gunicorn>=23,<24

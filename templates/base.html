@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Balbagon RIS{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  {% if session.user_id %}
+  <aside class="sidebar">
+    <div class="brand"><strong>B</strong><span>Balbagon RIS</span></div>
+    <nav>
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('residents') }}">Residents</a>
+      <a href="{{ url_for('households') }}">Households</a>
+      <a href="{{ url_for('reports') }}">Reports</a>
+      {% if session.user_type == 'Admin' %}<a href="{{ url_for('users') }}">User Management</a>{% endif %}
+      <a href="{{ url_for('logout') }}">Logout</a>
+    </nav>
+  </aside>
+  {% endif %}
+  <main class="{% if session.user_id %}content{% else %}auth-page{% endif %}">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

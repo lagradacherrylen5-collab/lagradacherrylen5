@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Residents - Balbagon RIS{% endblock %}
+{% block content %}
+<h1>Residents</h1>
+<section class="panel">
+  <h2>Add Resident</h2>
+  <form method="post" class="grid three">
+    <label>Household*<select name="household_id" required><option value="">Select household</option>{% for h in households %}<option value="{{ h[0] }}">{{ h[1] }}</option>{% endfor %}</select></label>
+    <label>First name*<input name="first_name" required></label>
+    <label>Middle name<input name="middle_name"></label>
+    <label>Last name*<input name="last_name" required></label>
+    <label>Suffix<input name="suffix"></label>
+    <label>Sex<select name="sex"><option value="">Select</option><option>Male</option><option>Female</option></select></label>
+    <label>Date of birth<input type="date" name="date_of_birth"></label>
+    <label>Civil status<input name="civil_status"></label>
+    <label>Nationality<input name="nationality"></label>
+    <label>Religion<input name="religion"></label>
+    <label>Occupation<input name="occupation"></label>
+    <label>Contact number<input name="contact_number"></label>
+    <label>Email<input type="email" name="email"></label>
+    <label>Status<select name="resident_status"><option>Active</option><option>Inactive</option><option>Deceased</option></select></label>
+    <label>Date registered<input type="date" name="date_registered" value="{{ '' }}"></label>
+    <button type="submit">Add Resident</button>
+  </form>
+</section>
+<section class="panel">
+  <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Sex</th><th>Age</th><th>Status</th><th>Household</th><th></th></tr></thead>
+  <tbody>{% for r in residents %}<tr><td>{{ r[0] }}</td><td>{{ r[1] }} {{ r[2] or '' }} {{ r[3] }}</td><td>{{ r[4] or '-' }}</td><td>{{ r[5] or '-' }}</td><td>{{ r[6] }}</td><td>{{ r[7] or '-' }}</td><td><form method="post" action="{{ url_for('delete_resident', resident_id=r[0]) }}" onsubmit="return confirm('Delete this resident?')"><button class="danger" type="submit">Delete</button></form></td></tr>{% else %}<tr><td colspan="7">No residents found.</td></tr>{% endfor %}</tbody></table></div>
+</section>
+{% endblock %}

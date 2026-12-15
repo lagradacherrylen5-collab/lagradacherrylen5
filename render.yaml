@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: balbagon-resident-information-system
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    plan: free
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: BALBAGON_DB_PATH
+        value: /var/data/balbagon_resident.db
+      - key: SECRET_KEY
+        generateValue: true
+      - key: BALBAGON_ADMIN_USERNAME
+        value: admin
+      - key: BALBAGON_ADMIN_PASSWORD
+        generateValue: true
+    disk:
+      name: balbagon-data
+      mountPath: /var/data
+      sizeGB: 1

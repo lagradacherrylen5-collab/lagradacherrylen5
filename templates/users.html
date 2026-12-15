@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Users - Balbagon RIS{% endblock %}
+{% block content %}
+<h1>User Management</h1>
+<section class="panel">
+  <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Username</th><th>Type</th><th>Status</th><th>Action</th></tr></thead>
+  <tbody>{% for u in users %}<tr><td>{{ u[0] }}</td><td>{{ u[1] }} {{ u[2] or '' }} {{ u[3] }}</td><td>{{ u[4] }}</td><td>{{ u[5] }}</td><td>{{ u[6] }}</td><td><form method="post" class="inline"><input type="hidden" name="user_id" value="{{ u[0] }}"><select name="status"><option>Pending</option><option>Approved</option><option>Rejected</option></select><button type="submit">Update</button></form></td></tr>{% else %}<tr><td colspan="6">No users found.</td></tr>{% endfor %}</tbody></table></div>
+</section>
+{% endblock %}
