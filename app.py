@@ -125,15 +125,27 @@ def signup():
                 conn.close()
                 flash("This username is already registered.", "error")
             else:
+                is_first_account = conn.execute("SELECT 1 FROM users LIMIT 1").fetchone() is None
                 conn.execute(
                     "INSERT INTO users "
                     "(first_name, middle_name, last_name, username, password_hash, user_type, status) "
-                    "VALUES (?, ?, ?, ?, ?, 'Staff', 'Pending')",
-                    (first_name, middle_name or None, last_name, username, hash_password(password)),
+                    "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    (
+                        first_name,
+                        middle_name or None,
+                        last_name,
+                        username,
+                        hash_password(password),
+                        "Admin" if is_first_account else "Staff",
+                        "Approved" if is_first_account else "Pending",
+                    ),
                 )
                 conn.commit()
                 conn.close()
-                flash("Registration submitted. Wait for administrator approval.", "success")
+                if is_first_account:
+                    flash("Your administrator account was created.", "success")
+                else:
+                    flash("Registration submitted. Wait for administrator approval.", "success")
                 return redirect(url_for("login"))
     return render_template("signup.html")
 
