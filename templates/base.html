@@ -20,7 +20,7 @@
     </nav>
   </aside>
   {% endif %}
-  <main class="{% if session.user_id %}content{% else %}auth-page{% endif %}">
+  <main class="{% if session.user_id %}content{% elif request.endpoint == 'login' %}auth-page login-shell{% else %}auth-page{% endif %}">
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% for category, message in messages %}
         <div class="flash {{ category }}">{{ message }}</div>
