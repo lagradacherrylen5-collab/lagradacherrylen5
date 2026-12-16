@@ -1,19 +1,106 @@
 {% extends "base.html" %}
 {% block title %}Dashboard - Balbagon RIS{% endblock %}
 {% block content %}
-<h1>Dashboard</h1>
-<p>Welcome, {{ session.first_name }}</p>
-<section class="cards">
-  <div class="card"><span>Residents</span><strong>{{ counts.residents }}</strong></div>
-  <div class="card"><span>Households</span><strong>{{ counts.households }}</strong></div>
-  <div class="card"><span>Senior Citizens</span><strong>{{ counts.seniors }}</strong></div>
-  <div class="card"><span>Pending Accounts</span><strong>{{ counts.pending }}</strong></div>
+<header class="page-header">
+  <div>
+    <p class="eyebrow">RESIDENT SERVICES</p>
+    <h1>Dashboard</h1>
+    <p class="page-subtitle">A quick overview of your community records.</p>
+  </div>
+  <div class="welcome-message">
+    <span>Welcome back, <strong>{{ session.first_name }}</strong></span>
+    <span class="avatar">{{ session.first_name[:1]|upper }}</span>
+  </div>
+</header>
+
+<section class="summary-grid">
+  <article class="summary-card">
+    <span class="summary-icon burgundy">♙</span>
+    <div><span>Total Residents</span><strong>{{ counts.residents }}</strong></div>
+  </article>
+  <article class="summary-card">
+    <span class="summary-icon pink">⌂</span>
+    <div><span>Total Households</span><strong>{{ counts.households }}</strong></div>
+  </article>
+  <article class="summary-card">
+    <span class="summary-icon plum">♡</span>
+    <div><span>Senior Citizens</span><strong>{{ counts.seniors }}</strong></div>
+  </article>
+  <article class="summary-card">
+    <span class="summary-icon gold">◷</span>
+    <div><span>Pending Accounts</span><strong>{{ counts.pending }}</strong></div>
+  </article>
 </section>
-<section class="panel">
-  <h2>Latest Residents</h2>
+
+<section class="dashboard-charts">
+  <article class="panel chart-card monthly-card">
+    <div class="section-heading">
+      <div><h2>Monthly Resident Registrations</h2><p>New resident records in {{ current_year }}</p></div>
+      <span class="chart-key"><i></i>Residents</span>
+    </div>
+    <div class="chart-scroll">
+      <svg class="registration-chart" viewBox="0 0 760 220" role="img" aria-label="Monthly resident registrations">
+        {% for y in [35, 67, 99, 131, 163] %}
+        <line x1="20" y1="{{ y }}" x2="740" y2="{{ y }}" class="chart-gridline"/>
+        {% endfor %}
+        <polyline class="chart-line" points="{% for point in monthly_points %}{{ point[0] }},{{ point[1] }}{% if not loop.last %} {% endif %}{% endfor %}"/>
+        {% for point in monthly_points %}
+        <circle class="chart-dot" cx="{{ point[0] }}" cy="{{ point[1] }}" r="4"/>
+        <text class="chart-value" x="{{ point[0] }}" y="{{ point[1] - 11 }}" text-anchor="middle">{{ point[3] }}</text>
+        <text class="chart-month" x="{{ point[0] }}" y="197" text-anchor="middle">{{ point[2] }}</text>
+        {% endfor %}
+      </svg>
+    </div>
+  </article>
+
+  <article class="panel chart-card gender-card">
+    <div class="section-heading">
+      <div><h2>Residents by Sex</h2><p>Distribution of registered residents</p></div>
+    </div>
+    <div class="gender-content">
+      <div class="gender-pie" style="--male-percent: {{ male_percent }}%; --female-end: {{ female_percent_end }}%">
+        <div><strong>{{ gender_total }}</strong><span>Residents</span></div>
+      </div>
+      <div class="chart-legend">
+        <span><i class="legend-male"></i>Male <strong>{{ gender_counts.get('male', 0) }}</strong></span>
+        <span><i class="legend-female"></i>Female <strong>{{ gender_counts.get('female', 0) }}</strong></span>
+        <span><i class="legend-other"></i>Other <strong>{{ gender_total - gender_counts.get('male', 0) - gender_counts.get('female', 0) }}</strong></span>
+      </div>
+    </div>
+  </article>
+
+  <article class="panel chart-card age-card">
+    <div class="section-heading">
+      <div><h2>Residents by Age Group</h2><p>Age distribution across the community</p></div>
+    </div>
+    <div class="age-chart">
+      {% for label, count in age_groups %}
+      <div class="age-row">
+        <span>{{ label }}</span>
+        <div class="age-track"><i style="width: {{ ((count * 100 / max_age_count)|round|int) if max_age_count else 0 }}%"></i></div>
+        <strong>{{ count }}</strong>
+      </div>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+
+<section class="panel latest-panel">
+  <div class="section-heading">
+    <div><h2>Latest Residents</h2><p>Most recently added resident records</p></div>
+    <a class="text-link" href="{{ url_for('residents') }}">View all residents <span>→</span></a>
+  </div>
   <div class="table-wrap">
-    <table><thead><tr><th>ID</th><th>Name</th><th>Sex</th><th>Age</th><th>Status</th></tr></thead>
-    <tbody>{% for r in residents %}<tr><td>{{ r[0] }}</td><td>{{ r[1] }} {{ r[2] }}</td><td>{{ r[3] or '-' }}</td><td>{{ r[4] or '-' }}</td><td>{{ r[5] }}</td></tr>{% else %}<tr><td colspan="5">No residents found.</td></tr>{% endfor %}</tbody></table>
+    <table>
+      <thead><tr><th>ID</th><th>Resident Name</th><th>Sex</th><th>Age</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for r in residents %}
+        <tr><td>{{ r[0] }}</td><td>{{ r[1] }} {{ r[2] }}</td><td>{{ r[3] or '-' }}</td><td>{{ r[4] or '-' }}</td><td><span class="status-pill">{{ r[5] }}</span></td></tr>
+      {% else %}
+        <tr><td colspan="5" class="empty-state">No residents found.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
   </div>
 </section>
 {% endblock %}

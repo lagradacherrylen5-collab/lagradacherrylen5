@@ -1,21 +1,63 @@
 {% extends "base.html" %}
 {% block title %}Households - Balbagon RIS{% endblock %}
 {% block content %}
-<h1>Households</h1>
-<section class="panel">
-  <h2>Add Household</h2>
-  <form method="post" class="grid three">
-    <label>Household number*<input name="household_number" required></label>
-    <label>Sitio/Purok<input name="sitio_purok"></label>
-    <label>Street<input name="street"></label>
-    <label>Barangay<input name="barangay" value="Balbagon"></label>
-    <label>Municipality<input name="municipality"></label>
-    <label>Province<input name="province"></label>
-    <button type="submit">Add Household</button>
+<header class="page-header">
+  <div><p class="eyebrow">RECORDS</p><h1>Households</h1><p class="page-subtitle">Manage household addresses in Barangay Balbagon.</p></div>
+</header>
+
+<section class="panel form-panel">
+  <div class="section-heading">
+    <div><h2>{{ "Update Household" if edit_household else "Add Household" }}</h2><p>Enter the household location details below.</p></div>
+    {% if edit_household %}<span class="editing-label">Editing #{{ edit_household.household_id }}</span>{% endif %}
+  </div>
+  <form method="post" class="record-form">
+    <input type="hidden" name="household_id" value="{{ edit_household.household_id if edit_household else '' }}">
+    <div class="form-grid three">
+      <label>Household Number<input name="household_number" value="{{ edit_household.household_number if edit_household else '' }}" placeholder="e.g. H-001"></label>
+      <label>Sitio / Purok<input name="sitio_purok" value="{{ edit_household.sitio_purok if edit_household else '' }}" placeholder="Enter sitio or purok"></label>
+      <label>Street<input name="street" value="{{ edit_household.street if edit_household else '' }}" placeholder="Enter street"></label>
+      <label>Barangay<input name="barangay" value="{{ edit_household.barangay if edit_household else 'Balbagon' }}"></label>
+      <label>Municipality<input name="municipality" value="{{ edit_household.municipality if edit_household else '' }}" placeholder="Enter municipality"></label>
+      <label>Province<input name="province" value="{{ edit_household.province if edit_household else '' }}" placeholder="Enter province"></label>
+    </div>
+    <div class="form-actions">
+      {% if edit_household %}
+      <button class="button-primary" type="submit" name="action" value="update">Update Household</button>
+      <button class="button-danger" type="submit" name="action" value="delete" formnovalidate onclick="return confirm('Delete this household?')">Delete Household</button>
+      <a class="button-secondary" href="{{ url_for('households') }}">Clear</a>
+      {% else %}
+      <button class="button-primary" type="submit" name="action" value="add">Add Household</button>
+      {% endif %}
+    </div>
   </form>
 </section>
-<section class="panel">
-  <div class="table-wrap"><table><thead><tr><th>ID</th><th>Number</th><th>Sitio/Purok</th><th>Street</th><th>Barangay</th><th>Municipality</th><th>Province</th><th></th></tr></thead>
-  <tbody>{% for h in households %}<tr><td>{{ h[0] }}</td><td>{{ h[1] }}</td><td>{{ h[2] or '-' }}</td><td>{{ h[3] or '-' }}</td><td>{{ h[4] or '-' }}</td><td>{{ h[5] or '-' }}</td><td>{{ h[6] or '-' }}</td><td><form method="post" action="{{ url_for('delete_household', household_id=h[0]) }}" onsubmit="return confirm('Delete this household?')"><button class="danger" type="submit">Delete</button></form></td></tr>{% else %}<tr><td colspan="8">No households found.</td></tr>{% endfor %}</tbody></table></div>
+
+<section class="panel records-panel">
+  <div class="section-heading">
+    <div><h2>Household Records</h2><p>{{ households|length }} record{{ "" if households|length == 1 else "s" }} shown</p></div>
+    <form method="get" class="search-form">
+      <input type="search" name="q" value="{{ search }}" placeholder="Search households...">
+      <button class="button-secondary" type="submit">Search</button>
+      <a class="text-link" href="{{ url_for('households') }}">Show All</a>
+    </form>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>Household No.</th><th>Sitio / Purok</th><th>Street</th><th>Barangay</th><th>Municipality</th><th>Province</th><th>Action</th></tr></thead>
+      <tbody>
+      {% for h in households %}
+        <tr>
+          <td>{{ h[0] }}</td><td>{{ h[1] or '-' }}</td><td>{{ h[2] or '-' }}</td><td>{{ h[3] or '-' }}</td><td>{{ h[4] or '-' }}</td><td>{{ h[5] or '-' }}</td><td>{{ h[6] or '-' }}</td>
+          <td class="action-cell">
+            <a class="button-small" href="{{ url_for('households', edit=h[0], q=search) }}">Edit</a>
+            <form method="post" action="{{ url_for('delete_household', household_id=h[0]) }}" onsubmit="return confirm('Delete this household?')"><button class="button-small button-danger" type="submit">Delete</button></form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="8" class="empty-state">No households found.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </section>
 {% endblock %}

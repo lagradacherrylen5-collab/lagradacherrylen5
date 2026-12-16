@@ -1,9 +1,62 @@
 {% extends "base.html" %}
-{% block title %}Users - Balbagon RIS{% endblock %}
+{% block title %}User Management - Balbagon RIS{% endblock %}
 {% block content %}
-<h1>User Management</h1>
-<section class="panel">
-  <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Username</th><th>Type</th><th>Status</th><th>Action</th></tr></thead>
-  <tbody>{% for u in users %}<tr><td>{{ u[0] }}</td><td>{{ u[1] }} {{ u[2] or '' }} {{ u[3] }}</td><td>{{ u[4] }}</td><td>{{ u[5] }}</td><td>{{ u[6] }}</td><td><form method="post" class="inline"><input type="hidden" name="user_id" value="{{ u[0] }}"><select name="status"><option>Pending</option><option>Approved</option><option>Rejected</option></select><button type="submit">Update</button></form></td></tr>{% else %}<tr><td colspan="6">No users found.</td></tr>{% endfor %}</tbody></table></div>
+<header class="page-header">
+  <div><p class="eyebrow">ADMINISTRATION</p><h1>User Management</h1><p class="page-subtitle">Review registrations and manage account access.</p></div>
+</header>
+
+<section class="summary-grid user-summary">
+  <article class="summary-card"><span class="summary-icon burgundy">♙</span><div><span>Total Accounts</span><strong>{{ user_counts.total }}</strong></div></article>
+  <article class="summary-card"><span class="summary-icon gold">◷</span><div><span>Pending</span><strong>{{ user_counts.pending }}</strong></div></article>
+  <article class="summary-card"><span class="summary-icon plum">✓</span><div><span>Approved</span><strong>{{ user_counts.approved }}</strong></div></article>
 </section>
+
+<section class="panel records-panel">
+  <div class="section-heading">
+    <div><h2>Registered Accounts</h2><p>Approve, reject, or remove account access.</p></div>
+    <form method="get" class="search-form">
+      <input type="search" name="q" value="{{ search }}" placeholder="Search users...">
+      <button class="button-secondary" type="submit">Search</button>
+      <a class="text-link" href="{{ url_for('users') }}">Refresh</a>
+    </form>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>Full Name</th><th>Username</th><th>User Type</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for u in users %}
+        <tr>
+          <td>{{ u[0] }}</td><td>{{ u[1] }} {{ u[2] or '' }} {{ u[3] }}</td><td>{{ u[4] }}</td><td>{{ u[5] }}</td><td><span class="status-pill {% if u[6] == 'Pending' %}pending{% elif u[6] == 'Rejected' %}rejected{% endif %}">{{ u[6] }}</span></td>
+          <td class="action-cell">
+            <form method="post" class="inline">
+              <input type="hidden" name="user_id" value="{{ u[0] }}">
+              <button class="button-small button-approve" type="submit" name="action" value="approve">Approve</button>
+              <button class="button-small button-secondary" type="submit" name="action" value="reject" onclick="return confirm('Reject this account?')">Reject</button>
+            </form>
+            <form method="post" action="{{ url_for('delete_user', user_id=u[0]) }}" onsubmit="return confirm('Delete this user account?')"><button class="button-small button-danger" type="submit">Delete</button></form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="empty-state">No user accounts found.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<details class="panel admin-create-panel">
+  <summary>Create an Administrator Account</summary>
+  <form method="post" class="record-form">
+    <input type="hidden" name="action" value="create_admin">
+    <div class="form-grid three">
+      <label>First Name<input name="first_name" required></label>
+      <label>Middle Name<input name="middle_name"></label>
+      <label>Last Name<input name="last_name" required></label>
+      <label>Username<input name="username" minlength="4" required></label>
+      <label>Password<input type="password" name="password" minlength="8" required></label>
+      <label>Confirm Password<input type="password" name="confirm_password" minlength="8" required></label>
+    </div>
+    <div class="form-actions"><button class="button-primary" type="submit">Create Administrator</button></div>
+  </form>
+</details>
 {% endblock %}

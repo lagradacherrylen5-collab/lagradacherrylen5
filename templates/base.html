@@ -9,18 +9,27 @@
 <body>
   {% if session.user_id %}
   <aside class="sidebar">
-    <div class="brand"><strong>B</strong><span>Balbagon RIS</span></div>
-    <nav>
-      <a href="{{ url_for('dashboard') }}">Dashboard</a>
-      <a href="{{ url_for('residents') }}">Residents</a>
-      <a href="{{ url_for('households') }}">Households</a>
-      <a href="{{ url_for('reports') }}">Reports</a>
-      {% if session.user_type == 'Admin' %}<a href="{{ url_for('users') }}">User Management</a>{% endif %}
-      <a href="{{ url_for('logout') }}">Logout</a>
+    <a class="brand" href="{{ url_for('dashboard') }}">
+      <span class="brand-mark">B</span>
+      <span class="brand-copy"><strong>BALBAGON</strong><small>RESIDENT INFORMATION<br> SYSTEM</small></span>
+    </a>
+    <div class="nav-caption">WORKSPACE</div>
+    <nav class="main-nav">
+      <a class="{% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}"><span class="nav-icon">▦</span>Dashboard</a>
+      <a class="{% if request.endpoint == 'households' %}active{% endif %}" href="{{ url_for('households') }}"><span class="nav-icon">⌂</span>Households</a>
+      <a class="{% if request.endpoint in ['residents', 'delete_resident'] %}active{% endif %}" href="{{ url_for('residents') }}"><span class="nav-icon">♙</span>Residents</a>
+      <a class="{% if request.endpoint in ['reports', 'export_report'] %}active{% endif %}" href="{{ url_for('reports') }}"><span class="nav-icon">▤</span>Reports</a>
+      {% if session.user_type == 'Admin' %}
+      <a class="{% if request.endpoint in ['users', 'delete_user'] %}active{% endif %}" href="{{ url_for('users') }}"><span class="nav-icon">♧</span>User Management</a>
+      {% endif %}
     </nav>
+    <div class="sidebar-footer">
+      <div class="user-chip"><span class="avatar">{{ session.first_name[:1]|upper }}</span><span><strong>{{ session.first_name }}</strong><small>{{ session.user_type }}</small></span></div>
+      <a class="logout-link" href="{{ url_for('logout') }}"><span class="nav-icon">↪</span>Log out</a>
+    </div>
   </aside>
   {% endif %}
-  <main class="{% if session.user_id %}content{% elif request.endpoint == 'login' %}auth-page login-shell{% else %}auth-page{% endif %}">
+  <main class="{% if session.user_id %}content{% elif request.endpoint == 'login' %}auth-page login-shell{% elif request.endpoint == 'signup' %}auth-page signup-shell{% else %}auth-page{% endif %}">
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% for category, message in messages %}
         <div class="flash {{ category }}">{{ message }}</div>
